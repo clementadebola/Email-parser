@@ -6,7 +6,13 @@ import { useAuthStore } from "../../store/authStore";
 import { FiUser, FiLayers, FiShield, FiSave, FiAlertCircle, FiRefreshCw } from "react-icons/fi";
 
 export default function ProfileSettingsPage() {
-  const { profile, user, updateProfileDetails, isInitialized, initialize, fetchProfile } = useAuthStore();
+  const {
+  profile,
+  user,
+  updateProfileDetails,
+  isInitialized,
+  initialize,
+} = useAuthStore();
   
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
@@ -44,37 +50,47 @@ export default function ProfileSettingsPage() {
   };
 
   // ✅ SELF-HEALING ROUTINE: Reconstructs the database entry if missing
-  const handleCreateMissingProfile = async () => {
-    if (!user) return;
-    setIsCreatingProfile(true);
-    try {
-      const { db } = await import("../../lib/firebase");
-      const { doc, setDoc } = await import("firebase/firestore");
-      
-      const fallbackProfile = {
-        uid: user.uid,
-        displayName: user.displayName || "Active Operator",
-        email: user.email || "",
-        username: (user.displayName || "user").toLowerCase().replace(/\s+/g, ""),
-        createdAt: new Date().toISOString(),
-        emailConnected: false,
-        sheetsConnected: false,
-        metrics: {
-          receivedCount: 0,
-          pushedCount: 0,
-          pendingReviewCount: 0,
-        },
-      };
+ const handleCreateMissingProfile = async () => {
+  if (!user) return;
 
-      await setDoc(doc(db!, 'users', user.uid), fallbackProfile);
-      await fetchProfile(user.uid);
-    } catch (err) {
-      console.error("Profile auto-generation failed:", err);
-      alert("Failed to initialize database slot. Double check your Firestore Rules.");
-    } finally {
-      setIsCreatingProfile(false);
-    }
-  };
+  setIsCreatingProfile(true);
+
+  try {
+    const { db } = await import("../../lib/firebase");
+    const { doc, setDoc } = await import("firebase/firestore");
+
+    const fallbackProfile = {
+      uid: user.uid,
+      displayName: user.displayName || "Active Operator",
+      email: user.email || "",
+      username: (user.displayName || "user")
+        .toLowerCase()
+        .replace(/\s+/g, ""),
+      createdAt: new Date().toISOString(),
+      emailConnected: false,
+      sheetsConnected: false,
+      metrics: {
+        receivedCount: 0,
+        pushedCount: 0,
+        pendingReviewCount: 0,
+      },
+    };
+
+    await setDoc(doc(db!, "users", user.uid), fallbackProfile);
+
+    // Give Firestore a brief moment.
+    // The onSnapshot() listener in authStore will
+    // automatically populate profile.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  } catch (err) {
+    console.error("Profile auto-generation failed:", err);
+    alert(
+      "Failed to initialize database slot. Double check your Firestore Rules."
+    );
+  } finally {
+    setIsCreatingProfile(false);
+  }
+};
 
   if (!isInitialized) {
     return <LoadingText>Hydrating Profile Registry...</LoadingText>;
