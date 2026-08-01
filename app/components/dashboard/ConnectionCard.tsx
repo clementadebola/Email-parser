@@ -2,8 +2,9 @@
 
 import styled from "styled-components";
 import { FiMail, FiCheckCircle, FiArrowUpRight, FiSettings } from "react-icons/fi";
-import { SiGooglesheets, SiMicrosoftexcel, SiZoho } from "react-icons/si";
+import { SiGooglesheets, SiZoho } from "react-icons/si";
 import { FcGoogle } from "react-icons/fc";
+import ExcelIcon from '../icons/ExcelIcon'
 
 const Card = styled.div`
   background: #0e1012;
@@ -117,7 +118,8 @@ export function ConnectionCard({ type, isConnected, provider, onConnect, stats }
     if (provider === "google" && isEmail) return <FcGoogle size={20} />;
     if (provider === "google" && !isEmail) return <SiGooglesheets size={18} color="#27a768" />;
     if (provider === "zoho") return <SiZoho size={22} color="#E21836" />;
-    if (provider === "microsoft") return <SiMicrosoftexcel size={18} color="#107c41" />;
+    if (provider === "microsoft")
+  return <ExcelIcon size={20} />;
     return isEmail ? <FiMail size={18} /> : <SiGooglesheets size={18} />;
   };
 
